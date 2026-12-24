@@ -1,0 +1,61 @@
+
+@import "tailwindcss";
+
+/* =================================
+   HOTEL HILAND - BRAND DESIGN SYSTEM
+================================= */
+
+:root {
+  /* Brand Colors */
+  --background: #F7F5EF;
+  --foreground: #202923;
+
+  --primary: #0B6E3D;
+  --accent: #B8955A;
+
+  /* Supporting Colors */
+  --surface: #FFFFFF;
+  --muted: #68736B;
+  --border: #E4E1D8;
+}
+
+/* Tailwind Theme */
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-accent: var(--accent);
+
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-manrope);
+  --font-heading: var(--font-cormorant);
+}
+
+/* Global Reset */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-manrope), sans-serif;
+}
+
+/* Text Selection */
+
+::selection {
+  background: var(--accent);
+  color: #FFFFFF;
+}
