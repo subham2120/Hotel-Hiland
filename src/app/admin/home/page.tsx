@@ -1,5 +1,5 @@
-import AdminSectionPage from "@/components/admin/layout/AdminSectionPage";
+import HomePageEditor from "@/components/admin/home/HomePageEditor";
 
 export default function HomeManagementPage() {
-  return <AdminSectionPage title="Home Page Management" />;
+  return <HomePageEditor />;
 }

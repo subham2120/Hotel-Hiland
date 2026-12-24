@@ -1,5 +1,6 @@
-import AdminSectionPage from "@/components/admin/layout/AdminSectionPage";
+
+import GalleryManager from "@/components/admin/gallery/GalleryManager";
 
 export default function GalleryPage() {
-  return <AdminSectionPage title="Gallery Management" />;
+  return <GalleryManager />;
 }
