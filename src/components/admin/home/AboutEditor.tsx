@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -28,7 +27,6 @@ export default function AboutEditor() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
   const [loading, setLoading] = useState(true);
-  const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -63,6 +61,14 @@ export default function AboutEditor() {
     loadAboutContent();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
@@ -74,69 +80,39 @@ export default function AboutEditor() {
     }));
   }
 
-  async function uploadAboutImage() {
-    if (!imageFile) {
-      alert("Please select an image first.");
-      return;
-    }
-
-    try {
-      setUploading(true);
-
-      const supabase = createClient();
-      const fileExt = imageFile.name.split(".").pop()?.toLowerCase();
-
-      if (!fileExt || !["png", "jpg", "jpeg", "webp"].includes(fileExt)) {
-        alert("Please select a valid image.");
-        return;
-      }
-
-      const filePath = `home/about-${Date.now()}.${fileExt}`;
-
-      const { error } = await supabase.storage
-        .from("hotel-hiland")
-        .upload(filePath, imageFile, {
-          cacheControl: "3600",
-          upsert: false,
-        });
-
-      if (error) throw error;
-
-      const { data } = supabase.storage
-        .from("hotel-hiland")
-        .getPublicUrl(filePath);
-
-      setForm((prev) => ({
-        ...prev,
-        image: data.publicUrl,
-      }));
-
-      setImageFile(null);
-
-      if (imagePreview) {
-        URL.revokeObjectURL(imagePreview);
-      }
-
-      setImagePreview("");
-
-      alert("About image uploaded successfully!");
-    } catch (error) {
-      console.error("About image upload error:", error);
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Image upload failed."
-      );
-    } finally {
-      setUploading(false);
-    }
-  }
-
   async function saveAboutContent() {
     try {
       setSaving(true);
 
       const supabase = createClient();
+      let aboutImageUrl = form.image;
+
+      // Agar nayi image select ki hai to save ke saath hi upload kar do
+      if (imageFile) {
+        const fileExt = imageFile.name.split(".").pop()?.toLowerCase();
+
+        if (!fileExt || !["png", "jpg", "jpeg", "webp"].includes(fileExt)) {
+          alert("Please select a valid image (PNG, JPG, JPEG, WEBP).");
+          return;
+        }
+
+        const filePath = `home/about-${Date.now()}.${fileExt}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("hotel-hiland")
+          .upload(filePath, imageFile, {
+            cacheControl: "3600",
+            upsert: false,
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage
+          .from("hotel-hiland")
+          .getPublicUrl(filePath);
+
+        aboutImageUrl = urlData.publicUrl;
+      }
 
       const { data, error: fetchError } = await supabase
         .from("home_page_content")
@@ -146,9 +122,14 @@ export default function AboutEditor() {
 
       if (fetchError) throw fetchError;
 
+      const updatedAbout = {
+        ...form,
+        image: aboutImageUrl,
+      };
+
       const updatedContent = {
         ...(data.content || {}),
-        about: form,
+        about: updatedAbout,
       };
 
       const { error } = await supabase
@@ -161,6 +142,14 @@ export default function AboutEditor() {
         .eq("id", "home");
 
       if (error) throw error;
+
+      setForm(updatedAbout);
+      setImageFile(null);
+
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+        setImagePreview("");
+      }
 
       alert("About content saved successfully!");
     } catch (error) {
@@ -287,22 +276,13 @@ export default function AboutEditor() {
                 className="mt-3 h-40 w-full rounded-lg border border-[#E4E1D8] object-cover"
               />
             )}
-
-            <button
-              type="button"
-              onClick={uploadAboutImage}
-              disabled={!imageFile || uploading}
-              className="mt-3 rounded-lg bg-[#0B6E3D] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#084C2B] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {uploading ? "Uploading..." : "Upload Image"}
-            </button>
           </div>
 
           <div className="flex justify-end pt-2">
             <button
               type="button"
               onClick={saveAboutContent}
-              disabled={saving || uploading}
+              disabled={saving}
               className="rounded-lg bg-[#0B6E3D] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#084C2B] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Changes"}

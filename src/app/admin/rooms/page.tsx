@@ -1,5 +1,10 @@
-import AdminSectionPage from "@/components/admin/layout/AdminSectionPage";
 
-export default function RoomsPage() {
-  return <AdminSectionPage title="Rooms Management" />;
+import RoomManager from "@/components/admin/rooms/RoomManager";
+
+export default function AdminRoomsPage() {
+  return (
+    <main className="p-4 sm:p-6 lg:p-8">
+      <RoomManager />
+    </main>
+  );
 }

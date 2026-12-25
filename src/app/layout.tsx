@@ -1,10 +1,12 @@
-
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Manrope } from "next/font/google";
 import "./globals.css";
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import MobileBottomNav from "@/components/layout/MobileBottomNav";
+import FloatingContact from "@/components/layout/FloatingContact";
 
 // Heading Font: Cormorant Garamond
 const cormorant = Cormorant_Garamond({
@@ -43,12 +45,22 @@ export default function RootLayout({
       lang="en"
       className={`${cormorant.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <Header />
+      <body className="pb-16 md:pb-0">
+        <Suspense fallback={null}>
+          <Header />
+        </Suspense>
 
         {children}
 
-        <Footer />
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
+        <Suspense fallback={null}>
+          <MobileBottomNav />
+        </Suspense>
+        <Suspense fallback={null}>
+          <FloatingContact />
+        </Suspense>
       </body>
     </html>
   );

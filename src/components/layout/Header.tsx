@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const navigation = [
   { name: "Home", href: "/" },
@@ -15,16 +14,11 @@ const navigation = [
 ];
 
 export default function Header() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
 
   if (pathname?.startsWith("/admin")) {
     return null;
   }
-
-  const closeMenu = () => {
-    setIsMenuOpen(false);
-  };
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/80 bg-surface/95 backdrop-blur-md">
@@ -33,7 +27,6 @@ export default function Header() {
         {/* Hotel Logo + Name */}
         <Link
           href="/"
-          onClick={closeMenu}
           className="group flex shrink-0 items-center gap-2.5"
         >
           <Image
@@ -84,76 +77,18 @@ export default function Header() {
           })}
         </nav>
 
-        {/* Desktop Book Now */}
-        <div className="hidden md:flex">
-          <Link
-            href="/rooms"
-            className="group flex items-center gap-1.5 rounded-full bg-primary px-5 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent"
-          >
-            <span>Book Now</span>
-            <ArrowRight
-              size={14}
-              className="transition-transform duration-300 group-hover:translate-x-0.5"
-            />
-          </Link>
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isMenuOpen}
-          aria-controls="mobile-navigation"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-border text-primary transition-colors hover:bg-background md:hidden"
+        {/* Book Now (Desktop + Compact Mobile) */}
+        <Link
+          href="/rooms"
+          className="group flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-accent sm:px-5 sm:text-sm"
         >
-          {isMenuOpen ? <X size={18} /> : <Menu size={18} />}
-        </button>
+          <span>Book Now</span>
+          <ArrowRight
+            size={14}
+            className="transition-transform duration-300 group-hover:translate-x-0.5"
+          />
+        </Link>
       </div>
-
-      {/* Mobile Navigation */}
-      {isMenuOpen && (
-        <nav
-          id="mobile-navigation"
-          className="border-t border-border/80 bg-surface px-4 pb-4 pt-2 shadow-md md:hidden"
-        >
-          <div className="flex flex-col gap-1">
-            {navigation.map((item) => {
-              const isActive =
-                item.href === "/"
-                  ? pathname === "/"
-                  : pathname.startsWith(item.href);
-
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  onClick={closeMenu}
-                  className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                    isActive
-                      ? "bg-background text-primary"
-                      : "text-foreground hover:bg-background hover:text-primary"
-                  }`}
-                >
-                  <span>{item.name}</span>
-                  {isActive && (
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                  )}
-                </Link>
-              );
-            })}
-
-            <Link
-              href="/rooms"
-              onClick={closeMenu}
-              className="mt-2 flex items-center justify-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-accent"
-            >
-              <span>Book Now</span>
-              <ArrowRight size={14} />
-            </Link>
-          </div>
-        </nav>
-      )}
     </header>
   );
 }

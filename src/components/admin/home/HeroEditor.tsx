@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -25,7 +24,6 @@ export default function HeroEditor() {
 
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState("");
-  const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
@@ -65,6 +63,14 @@ export default function HeroEditor() {
     loadHeroContent();
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+      }
+    };
+  }, [imagePreview]);
+
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) {
@@ -76,72 +82,40 @@ export default function HeroEditor() {
     }));
   }
 
-  async function uploadHeroImage() {
-    if (!imageFile) {
-      alert("Please select an image first.");
-      return;
-    }
-
-    try {
-      setUploading(true);
-
-      const supabase = createClient();
-
-      const fileExt = imageFile.name.split(".").pop()?.toLowerCase();
-
-      if (!fileExt || !["png", "jpg", "jpeg", "webp"].includes(fileExt)) {
-        alert("Please select a valid image.");
-        return;
-      }
-
-      const fileName = `hero-${Date.now()}.${fileExt}`;
-      const filePath = `home/${fileName}`;
-
-      const { error } = await supabase.storage
-        .from("hotel-hiland")
-        .upload(filePath, imageFile, {
-          cacheControl: "3600",
-          upsert: false,
-        });
-
-      if (error) throw error;
-
-      const { data } = supabase.storage
-        .from("hotel-hiland")
-        .getPublicUrl(filePath);
-
-      setForm((prev) => ({
-        ...prev,
-        backgroundImage: data.publicUrl,
-      }));
-
-      setImageFile(null);
-
-      if (imagePreview) {
-        URL.revokeObjectURL(imagePreview);
-      }
-
-      setImagePreview("");
-
-      alert("Hero image uploaded successfully!");
-    } catch (error) {
-      console.error("Hero image upload error:", error);
-
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Image upload failed. Please try again."
-      );
-    } finally {
-      setUploading(false);
-    }
-  }
-
   async function saveHeroContent() {
     try {
       setSaving(true);
 
       const supabase = createClient();
+      let backgroundImageUrl = form.backgroundImage;
+
+      // Agar nayi image select ki hai to save ke saath hi upload kar do
+      if (imageFile) {
+        const fileExt = imageFile.name.split(".").pop()?.toLowerCase();
+
+        if (!fileExt || !["png", "jpg", "jpeg", "webp"].includes(fileExt)) {
+          alert("Please select a valid image (PNG, JPG, JPEG, WEBP).");
+          return;
+        }
+
+        const fileName = `hero-${Date.now()}.${fileExt}`;
+        const filePath = `home/${fileName}`;
+
+        const { error: uploadError } = await supabase.storage
+          .from("hotel-hiland")
+          .upload(filePath, imageFile, {
+            cacheControl: "3600",
+            upsert: false,
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: urlData } = supabase.storage
+          .from("hotel-hiland")
+          .getPublicUrl(filePath);
+
+        backgroundImageUrl = urlData.publicUrl;
+      }
 
       const { data, error: fetchError } = await supabase
         .from("home_page_content")
@@ -151,9 +125,14 @@ export default function HeroEditor() {
 
       if (fetchError) throw fetchError;
 
+      const updatedHero = {
+        ...form,
+        backgroundImage: backgroundImageUrl,
+      };
+
       const updatedContent = {
         ...(data.content || {}),
-        hero: form,
+        hero: updatedHero,
       };
 
       const { error } = await supabase
@@ -165,6 +144,14 @@ export default function HeroEditor() {
         .eq("id", "home");
 
       if (error) throw error;
+
+      setForm(updatedHero);
+      setImageFile(null);
+
+      if (imagePreview) {
+        URL.revokeObjectURL(imagePreview);
+        setImagePreview("");
+      }
 
       alert("Hero content saved successfully!");
     } catch (error) {
@@ -317,28 +304,13 @@ export default function HeroEditor() {
                 className="mt-3 h-40 w-full rounded-lg border border-[#E4E1D8] object-cover"
               />
             )}
-
-            <button
-              type="button"
-              onClick={uploadHeroImage}
-              disabled={!imageFile || uploading}
-              className="mt-3 rounded-lg bg-[#0B6E3D] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#084C2B] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {uploading ? "Uploading..." : "Upload Image"}
-            </button>
-
-            {form.backgroundImage && (
-              <p className="mt-2 text-sm text-[#0B6E3D]">
-                Image uploaded successfully.
-              </p>
-            )}
           </div>
 
           <div className="flex justify-end pt-2">
             <button
               type="button"
               onClick={saveHeroContent}
-              disabled={saving || uploading}
+              disabled={saving}
               className="rounded-lg bg-[#0B6E3D] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#084C2B] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving ? "Saving..." : "Save Changes"}
