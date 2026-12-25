@@ -1,8 +1,8 @@
-import Image from "next/image";
+import GalleryImage from "@/components/gallery/GalleryImage";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { getHomepageContent } from "@/lib/homepage-content";
 
 interface GalleryImage {
   id: string;
@@ -59,18 +59,10 @@ export default async function GalleryPreview() {
   let galleryImages: GalleryImage[] = defaultImages;
 
   try {
-    const supabase = await createClient();
+    const content = await getHomepageContent();
 
-    const { data, error } = await supabase
-      .from("home_page_content")
-      .select("content")
-      .eq("id", "home")
-      .maybeSingle();
-
-    if (error) {
-      console.error("Gallery preview fetch error:", error);
-    } else if (Array.isArray(data?.content?.gallery)) {
-      const savedGallery = data.content.gallery as GalleryImage[];
+    if (Array.isArray(content?.gallery)) {
+      const savedGallery = content.gallery as GalleryImage[];
       const homeImages = savedGallery
         .filter(
           (image) =>
@@ -129,11 +121,13 @@ export default async function GalleryPreview() {
                 href="/gallery"
                 className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-primary/10 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent/60 hover:shadow-lg sm:aspect-[3/4]"
               >
-                <Image
+                <GalleryImage
                   src={image.src}
                   alt={image.title}
                   fill
-                  unoptimized
+                  width={1200}
+                  height={900}
+                  quality={75}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                 />

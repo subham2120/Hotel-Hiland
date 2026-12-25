@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin, Clock, Sparkles } from "lucide-react";
 import { connection } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import GalleryImage from "@/components/gallery/GalleryImage";
+import { getHomepageContent } from "@/lib/homepage-content";
 
 interface AboutContent {
   title?: string;
@@ -45,32 +45,20 @@ export default async function AboutSection() {
   let about: Required<AboutContent> = defaultAbout;
 
   try {
-    const supabase = await createClient();
+    const content = await getHomepageContent();
+    const savedAbout = content?.about as AboutContent | undefined;
 
-    const { data, error } = await supabase
-      .from("home_page_content")
-      .select("content")
-      .eq("id", "home")
-      .maybeSingle();
-
-    if (error) {
-      console.error("About content fetch error:", error);
-    } else if (data?.content) {
-      const content = data.content as { about?: AboutContent };
-      const savedAbout = content?.about;
-
-      if (savedAbout) {
-        about = {
-          title: savedAbout.title || defaultAbout.title,
-          description: savedAbout.description || defaultAbout.description,
-          secondDescription:
-            savedAbout.secondDescription || defaultAbout.secondDescription,
-          highlight1: savedAbout.highlight1 || defaultAbout.highlight1,
-          highlight2: savedAbout.highlight2 || defaultAbout.highlight2,
-          highlight3: savedAbout.highlight3 || defaultAbout.highlight3,
-          image: getSafeImageUrl(savedAbout.image),
-        };
-      }
+    if (savedAbout) {
+      about = {
+        title: savedAbout.title || defaultAbout.title,
+        description: savedAbout.description || defaultAbout.description,
+        secondDescription:
+          savedAbout.secondDescription || defaultAbout.secondDescription,
+        highlight1: savedAbout.highlight1 || defaultAbout.highlight1,
+        highlight2: savedAbout.highlight2 || defaultAbout.highlight2,
+        highlight3: savedAbout.highlight3 || defaultAbout.highlight3,
+        image: getSafeImageUrl(savedAbout.image),
+      };
     }
   } catch (error) {
     console.error("About section error:", error);
@@ -134,11 +122,13 @@ export default async function AboutSection() {
           <div className="pointer-events-none absolute -bottom-3 -right-3 hidden h-full w-full rounded-2xl border-2 border-accent/40 sm:block" />
 
           <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-primary/10 shadow-lg">
-            <Image
+            <GalleryImage
               src={about.image}
               alt="Hotel Hiland interior and hospitality"
               fill
-              unoptimized
+              width={1200}
+              height={900}
+              quality={75}
               sizes="(max-width: 768px) 100vw, 50vw"
               className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
             />

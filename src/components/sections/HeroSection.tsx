@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, MapPin } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
+import GalleryImage from "@/components/gallery/GalleryImage";
 import { connection } from "next/server";
+import { getHomepageContent } from "@/lib/homepage-content";
 
 interface HeroContent {
   title?: string;
@@ -28,31 +28,19 @@ export default async function HeroSection() {
   let hero: Required<HeroContent> = defaultHero;
 
   try {
-    const supabase = await createClient();
+    const content = await getHomepageContent();
+    const savedHero = content?.hero as HeroContent | undefined;
 
-    const { data, error } = await supabase
-      .from("home_page_content")
-      .select("content")
-      .eq("id", "home")
-      .single();
-
-    if (error) {
-      console.error("Hero content fetch error:", error);
-    } else {
-      const content = data?.content as { hero?: HeroContent } | null;
-      const savedHero = content?.hero;
-
-      if (savedHero) {
-        hero = {
-          title: savedHero.title || defaultHero.title,
-          subtitle: savedHero.subtitle || defaultHero.subtitle,
-          description: savedHero.description || defaultHero.description,
-          buttonText: savedHero.buttonText || defaultHero.buttonText,
-          buttonLink: savedHero.buttonLink || defaultHero.buttonLink,
-          backgroundImage:
-            savedHero.backgroundImage || defaultHero.backgroundImage,
-        };
-      }
+    if (savedHero) {
+      hero = {
+        title: savedHero.title || defaultHero.title,
+        subtitle: savedHero.subtitle || defaultHero.subtitle,
+        description: savedHero.description || defaultHero.description,
+        buttonText: savedHero.buttonText || defaultHero.buttonText,
+        buttonLink: savedHero.buttonLink || defaultHero.buttonLink,
+        backgroundImage:
+          savedHero.backgroundImage || defaultHero.backgroundImage,
+      };
     }
   } catch (error) {
     console.error("Hero section error:", error);
@@ -62,12 +50,14 @@ export default async function HeroSection() {
     <section className="relative flex min-h-[480px] items-center overflow-hidden bg-primary md:min-h-[540px]">
 
       {/* Dynamic Hotel Background Image - niche ka poora part dikhega, upar se cut hoga */}
-      <Image
+      <GalleryImage
         src={hero.backgroundImage}
         alt="Hotel Hiland exterior and reception"
         fill
-        priority
-        unoptimized
+        width={1920}
+        height={1080}
+        preload
+        quality={75}
         sizes="100vw"
         className="object-cover object-bottom origin-bottom scale-110"
       />

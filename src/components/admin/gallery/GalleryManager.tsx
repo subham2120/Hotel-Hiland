@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import GalleryImage from "@/components/gallery/GalleryImage";
 import { createClient } from "@/lib/supabase/client";
 import {
   ImagePlus,
@@ -22,7 +23,7 @@ interface GalleryImage {
 }
 
 export default function GalleryManager() {
-  const supabase = createClient();
+  const [supabase] = useState(createClient);
 
   const [images, setImages] = useState<GalleryImage[]>([]);
   const [originalImages, setOriginalImages] = useState<GalleryImage[]>([]);
@@ -336,16 +337,20 @@ export default function GalleryManager() {
                         {/* Thumbnail */}
                         <td className="px-4 py-3">
                           <div
-                            className={`h-14 w-20 overflow-hidden rounded-lg border-2 bg-[#F7F5EF] ${
+                            className={`relative h-14 w-20 overflow-hidden rounded-lg border-2 bg-[#F7F5EF] ${
                               isSelected
                                 ? "border-[#B8955A]"
                                 : "border-transparent"
                             }`}
                           >
-                            <img
+                            <GalleryImage
                               src={image.src}
                               alt={image.title}
-                              className="h-full w-full object-cover"
+                              fill
+                              width={320}
+                              height={224}
+                              sizes="80px"
+                              className="object-cover"
                             />
                           </div>
                         </td>
@@ -452,10 +457,14 @@ export default function GalleryManager() {
               {activeImage ? (
                 <div>
                   <div className="relative aspect-[4/3] bg-[#F7F5EF]">
-                    <img
+                    <GalleryImage
                       src={activeImage.src}
                       alt={activeImage.title}
-                      className="h-full w-full object-cover"
+                      fill
+                      width={1200}
+                      height={900}
+                      sizes="(max-width: 1024px) 100vw, 33vw"
+                      className="object-cover"
                     />
                   </div>
 

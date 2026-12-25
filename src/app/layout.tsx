@@ -32,7 +32,12 @@ export const metadata: Metadata = {
   },
   description:
     "Experience comfort, elegance and exceptional hospitality at Hotel Hiland.",
+  icons: {
+    icon: "/logo.png",
+    apple: "/logo.png",
+  },
 };
+
 
 // Root Layout
 export default function RootLayout({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
+import GalleryImage from "@/components/gallery/GalleryImage";
 import { X, ChevronLeft, ChevronRight, Maximize2 } from "lucide-react";
 
 export interface GalleryImage {
@@ -69,12 +69,15 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
           >
             {/* Clean Unobstructed Image */}
             <div className="relative aspect-[4/3] w-full overflow-hidden bg-primary/10">
-              <Image
+              <GalleryImage
                 src={image.src}
                 alt={image.title}
                 fill
-                unoptimized
-                priority={index < 3}
+                width={1200}
+                height={900}
+                preload={index === 0}
+                loading={index === 0 ? undefined : "lazy"}
+                quality={75}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
               />
@@ -154,11 +157,14 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
             )}
 
             <div className="relative h-[58vh] w-full max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-black/40 sm:h-[64vh]">
-              <Image
+              <GalleryImage
                 src={activeImage.src}
                 alt={activeImage.title}
                 fill
-                unoptimized
+                width={1920}
+                height={1080}
+                loading="eager"
+                quality={85}
                 sizes="100vw"
                 className="object-contain"
               />
@@ -195,11 +201,13 @@ export default function GalleryGrid({ images }: { images: GalleryImage[] }) {
                         : "border-transparent opacity-50 hover:opacity-90"
                     }`}
                   >
-                    <Image
+                    <GalleryImage
                       src={thumb.src}
                       alt={thumb.title}
                       fill
-                      unoptimized
+                      width={320}
+                      height={224}
+                      quality={60}
                       sizes="80px"
                       className="object-cover"
                     />
