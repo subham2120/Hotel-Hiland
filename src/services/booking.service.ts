@@ -1,6 +1,10 @@
 
 import { createClient } from "@/lib/supabase/client";
 import type { Room } from "@/types/room";
+import type {
+  Booking,
+  BookingStatus,
+} from "@/types/booking";
 
 const supabase = createClient();
 
@@ -23,6 +27,14 @@ export interface SubmitBookingInput {
   specialRequest: string;
 }
 
+export interface UpdateBookingInput {
+  bookingId: string;
+  status: BookingStatus;
+  roomId: string | null;
+  adminNotes: string;
+}
+
+// Customer: Check available rooms
 export async function getAvailableRooms({
   checkIn,
   checkOut,
@@ -44,6 +56,7 @@ export async function getAvailableRooms({
   return (data ?? []) as Room[];
 }
 
+// Customer: Submit booking request
 export async function submitBookingRequest(
   input: SubmitBookingInput
 ): Promise<string> {
@@ -69,4 +82,33 @@ export async function submitBookingRequest(
   }
 
   return data as string;
+}
+
+// Admin: Get all bookings
+export async function getAllBookings(): Promise<Booking[]> {
+  const { data, error } = await supabase
+    .from("bookings")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+
+  return (data ?? []) as Booking[];
+}
+
+// Admin: Update booking status, room and notes
+export async function updateBooking(
+  input: UpdateBookingInput
+): Promise<void> {
+  const { error } = await supabase.rpc(
+    "admin_update_booking",
+    {
+      p_booking_id: input.bookingId,
+      p_status: input.status,
+      p_room_id: input.roomId,
+      p_admin_notes: input.adminNotes || null,
+    }
+  );
+
+  if (error) throw new Error(error.message);
 }
