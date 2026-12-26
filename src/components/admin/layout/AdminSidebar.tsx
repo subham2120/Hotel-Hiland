@@ -17,6 +17,7 @@ import {
   LogOut,
   Hotel,
   ChevronRight,
+  Mail,
 } from "lucide-react";
 
 const navigation = [
@@ -33,6 +34,7 @@ const navigation = [
       { label: "Rooms", href: "/admin/rooms", icon: BedDouble },
       { label: "Gallery", href: "/admin/gallery", icon: Images },
       { label: "Reviews", href: "/admin/reviews", icon: Star },
+      { label: "Contact Messages", href: "/admin/contact-messages", icon: Mail },
       { label: "FAQs", href: "/admin/faqs", icon: CircleHelp },
       { label: "Location", href: "/admin/location", icon: MapPin },
       { label: "Policies", href: "/admin/policies", icon: ShieldCheck },

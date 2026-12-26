@@ -3,21 +3,92 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
-  MessageCircle,
   X,
-  Bot,
   Sparkles,
   Send,
   RotateCcw,
   Phone,
-  MapPin,
 } from "lucide-react";
 
-const WHATSAPP_NUMBER = "918420121106"; // Yahan apna 10-digit WhatsApp number daalo (bina +, space ke)
+const WHATSAPP_NUMBER = "918420121106";
 const WHATSAPP_DEFAULT_MSG = encodeURIComponent(
   "Hello Hotel Hiland, I would like to enquire about room availability."
 );
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_DEFAULT_MSG}`;
+
+function WhatsAppIcon({ className = "h-6 w-6" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2Zm5.78 14.01c-.24.67-1.39 1.28-1.92 1.36-.49.07-1.12.1-1.8-.11-.42-.13-.95-.31-1.63-.6-2.87-1.24-4.74-4.14-4.88-4.33-.14-.19-1.16-1.55-1.16-2.95 0-1.4.73-2.09.99-2.37.26-.28.57-.35.76-.35.19 0 .38 0 .55.01.18.01.42-.07.65.49.24.57.82 2 .89 2.14.07.14.12.31.02.5-.1.19-.15.31-.29.47-.14.17-.3.37-.43.5-.14.14-.29.29-.12.57.17.28.75 1.24 1.61 2.01 1.11.99 2.04 1.29 2.33 1.43.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.28.38-.24.64-.14.26.1 1.66.78 1.94.92.29.14.48.21.55.33.07.12.07.69-.17 1.36Z" />
+    </svg>
+  );
+}
+
+// Clean ChatGPT-style AI Knot Icon
+function ChatbotIcon({ className = "h-7 w-7" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 64 64"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <defs>
+        <linearGradient id="hiland-bot-grad" x1="12" y1="8" x2="52" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#16A34A" />
+          <stop offset="100%" stopColor="#084C2B" />
+        </linearGradient>
+        <linearGradient id="hiland-bot-highlight" x1="32" y1="14" x2="32" y2="40" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.35" />
+          <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+
+      {/* Antenna */}
+      <rect x="30" y="9" width="4" height="7" rx="2" fill="url(#hiland-bot-grad)" />
+      <circle cx="32" cy="7.5" r="4" fill="#16A34A" />
+      <circle cx="30.8" cy="6.2" r="1.2" fill="#FFFFFF" fillOpacity="0.6" />
+
+      {/* Side Ears */}
+      <rect x="7" y="25" width="6" height="12" rx="3" fill="url(#hiland-bot-grad)" />
+      <rect x="51" y="25" width="6" height="12" rx="3" fill="url(#hiland-bot-grad)" />
+
+      {/* Speech-Bubble Head */}
+      <path
+        d="M19 16H45C49.4183 16 53 19.5817 53 24V39C53 43.4183 49.4183 47 45 47H31L22.5 55.2C21.2 56.45 19 55.53 19 53.72V47C14.5817 47 11 43.4183 11 39V24C11 19.5817 14.5817 16 19 16Z"
+        fill="url(#hiland-bot-grad)"
+        stroke="#E2C18C"
+        strokeWidth="1.2"
+        strokeOpacity="0.6"
+      />
+
+      {/* Subtle Gloss Highlight */}
+      <path
+        d="M19 17.5H45C48.59 17.5 51.5 20.41 51.5 24V27H12.5V24C12.5 20.41 15.41 17.5 19 17.5Z"
+        fill="url(#hiland-bot-highlight)"
+      />
+
+      {/* Eyes */}
+      <circle cx="24.5" cy="29.5" r="3.2" fill="#FFFFFF" />
+      <circle cx="39.5" cy="29.5" r="3.2" fill="#FFFFFF" />
+
+      {/* Smile */}
+      <path
+        d="M23.5 36.5C25.5 40.5 38.5 40.5 40.5 36.5"
+        stroke="#FFFFFF"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+
 
 interface ChatMessage {
   id: number;
@@ -28,7 +99,7 @@ interface ChatMessage {
 const initialGreeting: ChatMessage = {
   id: 1,
   sender: "bot",
-  text: "Namaste! Welcome to Hotel Hiland, Kolkata. Aap rooms, location, check-in timing ya booking ke baare me pooch sakte hain.",
+  text: "Welcome to Hotel Hiland, Kolkata. How may I assist you today? Feel free to ask about rooms, location, check-in timings, or booking.",
 };
 
 const quickChips = [
@@ -52,7 +123,7 @@ function getSmartReply(input: string): string {
     q.includes("direction") ||
     q.includes("map")
   ) {
-    return "Hotel Hiland Rajdanga Main Road, Opposite Ruby Hospital, Kolkata me स्थित hai. Exact directions ke liye neeche WhatsApp button se message kar sakte hain.";
+    return "Hotel Hiland is located on Rajdanga Main Road, Opposite Ruby Hospital, Kolkata. Tap 'Chat on WhatsApp' below for exact directions.";
   }
 
   // Booking / Rooms
@@ -64,7 +135,7 @@ function getSmartReply(input: string): string {
     q.includes("stay") ||
     q.includes("kamra")
   ) {
-    return "Rooms dekhne ke liye hamara Rooms page visit karein, ya instant availability confirm karne ke liye neeche 'Chat on WhatsApp' par tap karein.";
+    return "Please visit our Rooms page to explore available options, or tap 'Chat on WhatsApp' below to confirm instant availability.";
   }
 
   // Price / Tariff
@@ -77,7 +148,7 @@ function getSmartReply(input: string): string {
     q.includes("kitna") ||
     q.includes("rent")
   ) {
-    return "Room rates room type aur dates ke hisaab se change hote hain. Best available rate ke liye apne dates WhatsApp par share karein.";
+    return "Room rates vary by room category and travel dates. Share your dates on WhatsApp below to get the best available tariff.";
   }
 
   // Check-in / Check-out / Reception
@@ -90,7 +161,7 @@ function getSmartReply(input: string): string {
     q.includes("late") ||
     q.includes("early")
   ) {
-    return "Hamara front desk 24/7 open rehta hai. Early check-in ya late check-out request ke liye please reception se WhatsApp par confirm kar lein.";
+    return "Our front desk is open 24/7. For early check-in or late check-out requests, please confirm with reception on WhatsApp.";
   }
 
   // Contact / Phone / WhatsApp
@@ -102,7 +173,7 @@ function getSmartReply(input: string): string {
     q.includes("whatsapp") ||
     q.includes("baat")
   ) {
-    return "Aap seedha neeche diye gaye WhatsApp button se hamare front desk se baat kar sakte hain, ya Contact page par enquiry form submit kar sakte hain.";
+    return "You can message our front desk directly using the WhatsApp button below, or submit an enquiry through our Contact page.";
   }
 
   // Amenities (WiFi / AC / Parking / Food)
@@ -116,7 +187,7 @@ function getSmartReply(input: string): string {
     q.includes("amenities") ||
     q.includes("facility")
   ) {
-    return "Hotel Hiland me clean AC rooms, comfortable stay aur 24/7 front desk support milta hai. Kisi specific facility ke liye reception se confirm kar sakte hain.";
+    return "Hotel Hiland offers clean AC and Non-AC rooms, a comfortable stay, and 24/7 front desk support. Please contact reception to confirm specific facilities.";
   }
 
   // Greetings
@@ -127,15 +198,15 @@ function getSmartReply(input: string): string {
     q.includes("namaste") ||
     q.includes("hii")
   ) {
-    return "Hello! Welcome to Hotel Hiland. Main aapki kya madad kar sakta hoon?";
+    return "Hello! Welcome to Hotel Hiland. How can I help you today?";
   }
 
   // Thanks
   if (q.includes("thank") || q.includes("shukriya") || q.includes("dhanyawad")) {
-    return "You're welcome! Hotel Hiland se sampark karne ke liye dhanyawad. Aapka din shubh ho!";
+    return "You're welcome! Thank you for contacting Hotel Hiland. Have a wonderful day!";
   }
 
-  return "Dhanyawad aapke message ke liye! Detailed help aur instant reply ke liye neeche 'Chat on WhatsApp' button par click karein.";
+  return "Thank you for your message! For detailed assistance and an instant reply, please click 'Chat on WhatsApp' below.";
 }
 
 export default function FloatingContact() {
@@ -162,7 +233,7 @@ export default function FloatingContact() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen]);
 
-  // Admin routes par hide rahega
+  // Hide on admin routes
   if (pathname?.startsWith("/admin")) {
     return null;
   }
@@ -176,7 +247,6 @@ export default function FloatingContact() {
     setInput("");
     setIsTyping(true);
 
-    // Subtle typing feel
     setTimeout(() => {
       const reply = getSmartReply(trimmed);
       setMessages((prev) => [
@@ -200,7 +270,7 @@ export default function FloatingContact() {
 
   return (
     <>
-      {/* Floating Buttons (Mobile Bottom Nav se upar) */}
+      {/* Floating Buttons (above mobile bottom nav) */}
       <div className="fixed bottom-20 right-4 z-50 flex flex-col items-center gap-2.5 md:bottom-5 md:right-5 md:gap-3">
         {/* WhatsApp */}
         <a
@@ -210,18 +280,19 @@ export default function FloatingContact() {
           aria-label="Contact Hotel Hiland on WhatsApp"
           className="flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl md:h-13 md:w-13"
         >
-          <MessageCircle size={24} />
+          <WhatsAppIcon className="h-6 w-6" />
         </a>
 
-        {/* Chatbot Toggle */}
+        {/* AI Assistant Toggle (ChatGPT-style Icon) */}
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          aria-label={isOpen ? "Close chatbot" : "Open chatbot"}
-          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#B8955A]/45 bg-[#084C2B] text-white shadow-lg transition-all duration-300 hover:scale-105 hover:bg-[#B8955A] hover:shadow-xl md:h-13 md:w-13"
+          aria-label={isOpen ? "Close chatbot" : "Open Hotel Hiland Assistant"}
+          className="flex h-12 w-12 items-center justify-center rounded-full border border-[#084C2B]/20 bg-white text-[#084C2B] shadow-lg transition-all duration-300 hover:scale-105 hover:shadow-xl md:h-13 md:w-13"
         >
-          {isOpen ? <X size={22} /> : <Bot size={24} />}
+          {isOpen ? <X size={22} /> : <ChatbotIcon className="h-8 w-8" />}
         </button>
+
       </div>
 
       {/* Chatbot Window */}
@@ -231,7 +302,12 @@ export default function FloatingContact() {
           <div className="flex items-center justify-between border-b border-[#B8955A]/30 bg-[#084C2B] px-4 py-3 text-white">
             <div className="flex items-center gap-3">
               <div className="relative flex h-9 w-9 items-center justify-center rounded-full border border-[#E2C18C]/40 bg-white/10 text-[#E2C18C]">
-                <Bot size={20} />
+                {isOpen ? (
+                  <X size={22} />
+                ) : (
+                  <Sparkles size={24} strokeWidth={1.8} />
+                )}
+
                 <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#084C2B] bg-[#25D366]" />
               </div>
 
@@ -241,7 +317,7 @@ export default function FloatingContact() {
                 </h3>
                 <p className="mt-0.5 flex items-center gap-1 text-[11px] text-[#E2C18C]">
                   <Sparkles size={10} />
-                  <span>Online • Instant Help</span>
+                  <span>AI Assistant • Online</span>
                 </p>
               </div>
             </div>
@@ -337,7 +413,7 @@ export default function FloatingContact() {
                 rel="noopener noreferrer"
                 className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-[#25D366] py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90"
               >
-                <MessageCircle size={13} />
+                <WhatsAppIcon className="h-3.5 w-3.5" />
                 <span>Chat on WhatsApp</span>
               </a>
 
